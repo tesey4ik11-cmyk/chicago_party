@@ -46,9 +46,9 @@ function text(t,cx,cy,size,width){do{x.font='bold '+size+'px Georgia';if(x.measu
  dativeName(g.name).split(' ').forEach((part,i)=>text(part,360,447+i*59,37,430));
 x.fillStyle='#235b39';text(g.id,451,280,25,158);text(g.id,1514,692,25,158);
 x.fillStyle='#25271e';
-const words=(g.message||'').split(' ');let lines=[],line='';x.font='bold 25px Georgia';
-for(const word of words){const test=line?line+' '+word:word;if(x.measureText(test).width>480&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);
-const startY=585-(lines.length-1)*15;lines.forEach((s,i)=>text(s,1382,startY+i*30,25,500));
+const words=(g.message||'').split(' ');let lines=[],line='';x.font='bold 30px Georgia';
+for(const word of words){const test=line?line+' '+word:word;if(x.measureText(test).width>500&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);
+const startY=570-(lines.length-1)*15;lines.forEach((s,i)=>text(s,1410,startY+i*32,30,520));
 }
 $('form').onsubmit=async e=>{e.preventDefault();if(!selected)return;const guest=selected;$('issue').disabled=true;$('status').textContent='Готовим Ваш пропуск…';
 try{await document.fonts.ready;await Promise.all([portrait.decode(),passTemplate.decode()]);drawTicket(guest);$('greeting').textContent=guest.greeting;$('message').textContent=guest.message;$('result').hidden=false;$('status').textContent='Пропуск готов.';$('result').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}catch{$('status').textContent='Не удалось загрузить изображение. Попробуйте ещё раз.'}finally{$('issue').disabled=!selected}};
