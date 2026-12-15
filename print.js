@@ -2,7 +2,7 @@ const A4={portrait:{w:210,h:297},landscape:{w:297,h:210}},PASS_RATIO=1774/887,PR
 const layoutInput=document.getElementById('print-layout'),customWrap=document.getElementById('custom-size-wrap'),customWidth=document.getElementById('custom-width'),previewCanvas=document.getElementById('print-preview');
 function printLayout(){
  const mode=layoutInput.value;
- if(mode==='natural')return{orientation:'portrait',w:164,h:70,cols:1,rows:4,label:'164 × 70 мм · 4 на листе'};
+ if(mode==='natural')return{orientation:'portrait',w:158,h:70,cols:1,rows:4,label:'158 × 70 мм · 4 на листе'};
  if(mode==='large')return{orientation:'portrait',w:180,h:180/PASS_RATIO,cols:1,rows:3,label:'Увеличенный размер'};
  if(mode==='compact')return{orientation:'landscape',w:66.5,h:66.5/PASS_RATIO,cols:4,rows:2,label:'Компактная раскладка'};
  const w=Math.min(190,Math.max(40,Number(customWidth.value)||120)),h=w/PASS_RATIO;
