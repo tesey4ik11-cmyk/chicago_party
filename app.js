@@ -19,8 +19,8 @@ const copyForRole=role=>{
 };
 const enrich=g=>Object.assign(g,copyForRole(g.role||''));
 let selected=null;
-const portrait=new Image();portrait.src='assets/boss.png';
-fetch('guests.json').then(response=>response.ok?response.json():null).then(data=>{if(data&&Array.isArray(data.guests)&&data.guests.length) guests=data.guests.map(enrich)}).catch(()=>{});
+const portrait=new Image();portrait.src='assets/boss.png?v=3';
+fetch('guests.json?v=3',{cache:'no-store'}).then(response=>response.ok?response.json():null).then(data=>{if(data&&Array.isArray(data.guests)&&data.guests.length) guests=data.guests.map(enrich)}).catch(()=>{});
 $('name').addEventListener('input',()=>{
 selected=null;$('issue').disabled=true;$('results').replaceChildren();$('result').hidden=true;
 const q=normalize($('name').value);if(q.length<2){$('name').setAttribute('aria-expanded','false');return}
@@ -29,7 +29,7 @@ for(const g of matches){const button=document.createElement('button');button.typ
 $('name').setAttribute('aria-expanded',String(matches.length>0));
 $('status').textContent=matches.length?'Выберите своё имя из списка.':'Имя пока не найдено в подключённом списке.';
 });
-const passTemplate=new Image();passTemplate.src='assets/pass-template.png';
+const passTemplate=new Image();passTemplate.src='assets/pass-template.png?v=3';
 const indeclinableSurnames=new Set(['Красненко','Панаморенко','Панамаренко']);
 const explicitDative={
 'Бурец Никита Сергеевич':'Бурцу Никите Сергеевичу','Вешкина Виктория Владимировна':'Вешкиной Виктории Владимировне','Красненко Мила Александровна':'Красненко Миле Александровне','Юрлова Юлия Борисовна':'Юрловой Юлии Борисовне','Пешкова Виктория Викторовна':'Пешковой Виктории Викторовне','Адескалица Денис Николаевич':'Адескалице Денису Николаевичу','Лыскова Виктория Сергеевна':'Лысковой Виктории Сергеевне','Рулёва Юлия Анатольевна':'Рулёвой Юлии Анатольевне','Рулева Юлия Анатольевна':'Рулёвой Юлии Анатольевне','Шубина Ксения Александровна':'Шубиной Ксении Александровне','Жданов Павел Николаевич':'Жданову Павлу Николаевичу','Митусова Наталия Геннадьевна':'Митусовой Наталии Геннадьевне','Яремыч Дмитрий Юрьевич':'Яремычу Дмитрию Юрьевичу'};
