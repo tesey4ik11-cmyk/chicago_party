@@ -1,12 +1,13 @@
-const guests=[
+let guests=[
 {id:'VIP-002',name:'Паномаренко Маргарита Александровна',greeting:'Маргарита Александровна, Вам пропуск?',message:'Вас пропустят куда угодно. Но такую купюру приятно оставить на память.',status:'ОСОБЫЙ СТАТУС'},
-{id:'VIP-001',name:'Паноморенко В. М.',greeting:'Добро пожаловать, глава семьи.',message:'Вам открыты все двери. Это Вы решаете, кого сюда пропускать.',status:'ГЛАВА СЕМЬИ'},
+{id:'VIP-001',name:'Паноморенко Владимир Михайлович',greeting:'Добро пожаловать, глава семьи.',message:'Вам открыты все двери. Это Вы решаете, кого сюда пропускать.',status:'ГЛАВА СЕМЬИ'},
 {id:'VIP-003',name:'Бурец Никита',greeting:'Никита, какие формальности?',message:'Для Вас все двери открыты. Проходите, семья уже ждёт.',status:'ДОВЕРЕННОЕ ЛИЦО'},
 {id:'VIP-004',name:'Вешкина Виктория',greeting:'Виктория, Вам открыты все двери.',message:'Охрана предупреждена. Ваше присутствие — лучшее украшение вечера.',status:'ОСОБАЯ ГОСТЬЯ'}];
 const $=id=>document.getElementById(id);
 const normalize=s=>s.toLocaleLowerCase('ru').replace(/ё/g,'е').trim();
 let selected=null;
 const portrait=new Image();portrait.src='assets/boss.png';
+fetch('guests.json').then(response=>response.ok?response.json():null).then(data=>{if(data&&Array.isArray(data.guests)&&data.guests.length) guests=data.guests}).catch(()=>{});
 $('name').addEventListener('input',()=>{
 selected=null;$('issue').disabled=true;$('results').replaceChildren();$('result').hidden=true;
 const q=normalize($('name').value);if(q.length<2){$('name').setAttribute('aria-expanded','false');return}
