@@ -30,10 +30,10 @@ $('name').setAttribute('aria-expanded',String(matches.length>0));
 $('status').textContent=matches.length?'Выберите своё имя из списка.':'Имя пока не найдено в подключённом списке.';
 });
 const passTemplate=new Image();passTemplate.src='assets/pass-template.png';
-const indeclinableSurnames=new Set(['Красненко','Панаморенко','Панамаренко','Гузева','Реунова','Снеткова','Шпикина','Архипова','Рокотянская','Кабаленкова','Вешкина','Баринова','Минкова','Матвеева','Баранова']);
+const indeclinableSurnames=new Set(['Красненко','Панаморенко','Панамаренко']);
 function dativeName(full){
  const p=full.split(/\s+/);if(p.length<2)return full;let [surname,first,patronymic]=p;
- if(!indeclinableSurnames.has(surname)){if(/енко$|ко$/.test(surname)){}else if(/ина$/.test(surname))surname=surname.slice(0,-1)+'ой';else if(/ая$/.test(surname))surname=surname.slice(0,-2)+'ой';else if(/ий$/.test(surname))surname=surname.slice(0,-2)+'ому';else if(/ый$/.test(surname))surname=surname.slice(0,-2)+'ому';else if(/ин$/.test(surname))surname+='у';else surname+='у'}
+ if(!indeclinableSurnames.has(surname)){if(/енко$|ко$/.test(surname)){}else if(/ова$/.test(surname))surname=surname.slice(0,-1)+'ой';else if(/ева$/.test(surname))surname=surname.slice(0,-1)+'ой';else if(/ина$/.test(surname))surname=surname.slice(0,-1)+'ой';else if(/ая$/.test(surname))surname=surname.slice(0,-2)+'ой';else if(/ий$/.test(surname))surname=surname.slice(0,-2)+'ому';else if(/ый$/.test(surname))surname=surname.slice(0,-2)+'ому';else if(/ин$/.test(surname))surname+='у';else surname+='у'}
  if(/ия$/.test(first))first=first.slice(0,-1)+'е';else if(/ья$/.test(first))first=first.slice(0,-1)+'е';else if(/я$/.test(first))first=first.slice(0,-1)+'е';else if(/а$/.test(first))first=first.slice(0,-1)+'е';else if(/й$/.test(first))first=first.slice(0,-1)+'ю';else if(/ь$/.test(first))first=first.slice(0,-1)+'и';else first+='у';
  if(patronymic){if(/овна$/.test(patronymic))patronymic=patronymic.slice(0,-4)+'овне';else if(/евна$/.test(patronymic))patronymic=patronymic.slice(0,-4)+'евне';else if(/ична$/.test(patronymic))patronymic=patronymic.slice(0,-4)+'ичне';else if(/ович$/.test(patronymic)||/евич$/.test(patronymic)||/ич$/.test(patronymic))patronymic+='у'}
  return [surname,first,patronymic].filter(Boolean).join(' ');
