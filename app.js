@@ -7,15 +7,15 @@ const $=id=>document.getElementById(id);
 const normalize=s=>s.toLocaleLowerCase('ru').replace(/ё/g,'е').trim();
 const copyForRole=role=>{
  const r=role.toLocaleLowerCase('ru');
- if(r.includes('директор')) return {status:'РУКОВОДСТВО',greeting:'Добро пожаловать, глава команды.',message:'Ваш пропуск открывает двери быстрее любого распоряжения.'};
- if(r.includes('бухгалтер')) return {status:'ФИНАНСОВЫЙ КРУГ',greeting:'Ваша бухгалтерия одобрена.',message:'Баланс вечера сходится: танцы, джаз и только свои.'};
- if(r.includes('водител')) return {status:'СЛУЖБА ДОСТАВКИ',greeting:'Машина у входа, пропуск в руках.',message:'Доставьте себя на вечеринку — остальное организуем мы.'};
- if(r.includes('кадр')) return {status:'КАДРОВЫЙ КРУГ',greeting:'Ваше имя в списке без исправлений.',message:'Вы официально допущены к неофициальной части вечера.'};
- if(r.includes('инженер')||r.includes('мастер')||r.includes('геодез')) return {status:'ТЕХНИЧЕСКИЙ КРУГ',greeting:'Схема вечера согласована.',message:'Все линии ведут в клуб «Чикаго». Ваша — тоже.'};
+ if(r.includes('директор')||r.includes('руководитель')||r.includes('начальник')) return {status:'VIP · РУКОВОДСТВО',greeting:'Добро пожаловать, глава команды.',message:`Для ${role.toLocaleLowerCase('ru')} — золотой пропуск и вход без лишних вопросов.`,vip:true};
+ if(r.includes('бухгалтер')) return {status:'ФИНАНСОВЫЙ КРУГ',greeting:'Ваша бухгалтерия одобрена.',message:`${role}: баланс вечера сходится — танцы, джаз и только свои.`};
+ if(r.includes('водител')) return {status:'СЛУЖБА ДОСТАВКИ',greeting:'Машина у входа, пропуск в руках.',message:`${role}: доставьте себя на вечеринку, остальное организуем мы.`};
+ if(r.includes('кадр')) return {status:'КАДРОВЫЙ КРУГ',greeting:'Ваше имя в списке без исправлений.',message:`${role}: вы официально допущены к неофициальной части вечера.`};
+ if(r.includes('инженер')||r.includes('мастер')||r.includes('геодез')) return {status:'ТЕХНИЧЕСКИЙ КРУГ',greeting:'Схема вечера согласована.',message:`${role}: все линии ведут в клуб «Чикаго». Ваша — тоже.`};
  if(r.includes('охран')||r.includes('защит')) return {status:'БЕЗОПАСНОСТЬ',greeting:'Охрана уже знает ваше имя.',message:'Вход без лишних вопросов. Вопросы оставим до тоста.'};
  if(r.includes('убор')) return {status:'ЗОЛОТОЙ ФОНД',greeting:'Для вас — красная дорожка.',message:'После такой ночи даже порядок захочет танцевать.'};
  if(r.includes('юрист')) return {status:'ЮРИДИЧЕСКИЙ КРУГ',greeting:'Все формальности соблюдены.',message:'Это приглашение составлено так, что отказаться невозможно.'};
- return {status:'ТОЛЬКО СВОИ',greeting:'Ваш пропуск готов.',message:'Вас ждут джаз, танцы и закрытая вечеринка без посторонних.'};
+ return {status:'ТОЛЬКО СВОИ',greeting:'Ваш пропуск готов.',message:`${role}: вас ждут джаз, танцы и закрытая вечеринка без посторонних.`};
 };
 const enrich=g=>Object.assign(g,copyForRole(g.role||''));
 let selected=null;
@@ -44,10 +44,11 @@ function dativeName(full){
 function drawTicket(g){
 const c=$('ticket');c.width=1774;c.height=887;const x=c.getContext('2d');
 x.drawImage(passTemplate,0,0,c.width,c.height);
+if(g.vip){x.save();x.beginPath();x.ellipse(887,479,205,252,0,0,Math.PI*2);x.strokeStyle='#c89b3c';x.lineWidth=7;x.globalAlpha=.9;x.stroke();x.restore()}
 x.textAlign='center';x.fillStyle='#25271e';
 function text(t,cx,cy,size,width){do{x.font='bold '+size+'px Georgia';if(x.measureText(t).width<=width)break;size--}while(size>12);x.fillText(t,cx,cy)}
  dativeName(g.name).split(' ').forEach((part,i)=>text(part,360,447+i*59,37,430));
-x.fillStyle='#235b39';text(g.id,451,280,25,158);text(g.id,1514,692,25,158);
+x.fillStyle=g.vip?'#b8862c':'#235b39';const passId=g.vip?'VIP-'+g.id.replace(/\D/g,'').padStart(3,'0'):g.id;text(passId,451,280,25,158);text(passId,1514,692,25,158);
 x.fillStyle='#25271e';
 const words=(g.message||'').split(' ');let lines=[],line='';x.font='bold 30px Georgia';
 for(const word of words){const test=line?line+' '+word:word;if(x.measureText(test).width>500&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);
