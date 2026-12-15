@@ -5,9 +5,22 @@ let guests=[
 {id:'VIP-004',name:'Вешкина Виктория',greeting:'Виктория, Вам открыты все двери.',message:'Охрана предупреждена. Ваше присутствие — лучшее украшение вечера.',status:'ОСОБАЯ ГОСТЬЯ'}];
 const $=id=>document.getElementById(id);
 const normalize=s=>s.toLocaleLowerCase('ru').replace(/ё/g,'е').trim();
+const copyForRole=role=>{
+ const r=role.toLocaleLowerCase('ru');
+ if(r.includes('директор')) return {status:'РУКОВОДСТВО',greeting:'Добро пожаловать, глава команды.',message:'Ваш пропуск открывает двери быстрее любого распоряжения.'};
+ if(r.includes('бухгалтер')) return {status:'ФИНАНСОВЫЙ КРУГ',greeting:'Ваша бухгалтерия одобрена.',message:'Баланс вечера сходится: танцы, джаз и только свои.'};
+ if(r.includes('водител')) return {status:'СЛУЖБА ДОСТАВКИ',greeting:'Машина у входа, пропуск в руках.',message:'Доставьте себя на вечеринку — остальное организуем мы.'};
+ if(r.includes('кадр')) return {status:'КАДРОВЫЙ КРУГ',greeting:'Ваше имя в списке без исправлений.',message:'Вы официально допущены к неофициальной части вечера.'};
+ if(r.includes('инженер')||r.includes('мастер')||r.includes('геодез')) return {status:'ТЕХНИЧЕСКИЙ КРУГ',greeting:'Схема вечера согласована.',message:'Все линии ведут в клуб «Чикаго». Ваша — тоже.'};
+ if(r.includes('охран')||r.includes('защит')) return {status:'БЕЗОПАСНОСТЬ',greeting:'Охрана уже знает ваше имя.',message:'Вход без лишних вопросов. Вопросы оставим до тоста.'};
+ if(r.includes('убор')) return {status:'ЗОЛОТОЙ ФОНД',greeting:'Для вас — красная дорожка.',message:'После такой ночи даже порядок захочет танцевать.'};
+ if(r.includes('юрист')) return {status:'ЮРИДИЧЕСКИЙ КРУГ',greeting:'Все формальности соблюдены.',message:'Это приглашение составлено так, что отказаться невозможно.'};
+ return {status:'ТОЛЬКО СВОИ',greeting:'Ваш пропуск готов.',message:'Вас ждут джаз, танцы и закрытая вечеринка без посторонних.'};
+};
+const enrich=g=>Object.assign(g,copyForRole(g.role||''));
 let selected=null;
 const portrait=new Image();portrait.src='assets/boss.png';
-fetch('guests.json').then(response=>response.ok?response.json():null).then(data=>{if(data&&Array.isArray(data.guests)&&data.guests.length) guests=data.guests}).catch(()=>{});
+fetch('guests.json').then(response=>response.ok?response.json():null).then(data=>{if(data&&Array.isArray(data.guests)&&data.guests.length) guests=data.guests.map(enrich)}).catch(()=>{});
 $('name').addEventListener('input',()=>{
 selected=null;$('issue').disabled=true;$('results').replaceChildren();$('result').hidden=true;
 const q=normalize($('name').value);if(q.length<2){$('name').setAttribute('aria-expanded','false');return}
