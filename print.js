@@ -1,10 +1,10 @@
-const A4={portrait:{w:210,h:297},landscape:{w:297,h:210}},PASS_RATIO=1774/887,PRINT_MARGIN=10,CUT_GAP=3;
+const A4={portrait:{w:210,h:297},landscape:{w:297,h:210}},PASS_RATIO=1774/887,PRINT_MARGIN=15,CUT_GAP=4;
 const layoutInput=document.getElementById('print-layout'),customWrap=document.getElementById('custom-size-wrap'),customWidth=document.getElementById('custom-width'),previewCanvas=document.getElementById('print-preview');
 function printLayout(){
  const mode=layoutInput.value;
- if(mode==='natural')return{orientation:'portrait',w:156,h:66.3,cols:1,rows:4,label:'Натуральный размер'};
- if(mode==='large')return{orientation:'portrait',w:180,h:180/PASS_RATIO,cols:1,rows:3,label:'Увеличенный размер'};
- if(mode==='compact')return{orientation:'landscape',w:66.5,h:66.5/PASS_RATIO,cols:4,rows:2,label:'Компактная раскладка'};
+ if(mode==='natural')return{orientation:'portrait',w:140,h:59.5,cols:1,rows:4,label:'4 на листе · безопасные поля'};
+ if(mode==='large')return{orientation:'portrait',w:170,h:170/PASS_RATIO,cols:1,rows:3,label:'Увеличенный размер'};
+ if(mode==='compact')return{orientation:'landscape',w:62,h:62/PASS_RATIO,cols:4,rows:2,label:'Компактная раскладка'};
  const w=Math.min(190,Math.max(40,Number(customWidth.value)||120)),h=w/PASS_RATIO;
  const candidates=Object.entries(A4).map(([orientation,p])=>{const cols=Math.floor((p.w-2*PRINT_MARGIN+CUT_GAP)/(w+CUT_GAP)),rows=Math.floor((p.h-2*PRINT_MARGIN+CUT_GAP)/(h+CUT_GAP));return{orientation,w,h,cols,rows,capacity:Math.max(0,cols)*Math.max(0,rows)}}).sort((a,b)=>b.capacity-a.capacity);
  return{...candidates[0],label:'Свой размер'};
