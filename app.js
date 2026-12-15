@@ -17,7 +17,8 @@ const copyForRole=role=>{
  if(r.includes('юрист')) return {status:'ЮРИДИЧЕСКИЙ КРУГ',greeting:'Все формальности соблюдены.',message:'Это приглашение составлено так, что отказаться невозможно.'};
  return {status:'ТОЛЬКО СВОИ',greeting:'Ваш пропуск готов.',message:'Вас ждут джаз, танцы и закрытая вечеринка без посторонних.'};
 };
-const enrich=g=>Object.assign(g,copyForRole(g.role||''));
+const vipPasses={'CHI-019':'VIP-003','CHI-031':'VIP-002','CHI-049':'VIP-001','CHI-052':'VIP-004'};
+const enrich=g=>Object.assign(g,copyForRole(g.role||''),{message:personalMessages[g.id],passNumber:vipPasses[g.id]||g.id,vip:Boolean(vipPasses[g.id])});
 let selected=null;
 const portrait=new Image();portrait.src='assets/boss.png?v=3';
 fetch('guests.json?v=3',{cache:'no-store'}).then(response=>response.ok?response.json():null).then(data=>{if(data&&Array.isArray(data.guests)&&data.guests.length) guests=data.guests.map(enrich)}).catch(()=>{});
@@ -30,9 +31,10 @@ $('name').setAttribute('aria-expanded',String(matches.length>0));
 $('status').textContent=matches.length?'Выберите своё имя из списка.':'Имя пока не найдено в подключённом списке.';
 });
 const passTemplate=new Image();passTemplate.src='assets/pass-template.png?v=3';
+const vipTemplate=new Image();vipTemplate.src='assets/pass-template-vip.png';
 const indeclinableSurnames=new Set(['Красненко','Панаморенко','Панамаренко']);
 const explicitDative={
-'Бурец Никита Сергеевич':'Бурцу Никите Сергеевичу','Вешкина Виктория Владимировна':'Вешкиной Виктории Владимировне','Красненко Мила Александровна':'Красненко Миле Александровне','Юрлова Юлия Борисовна':'Юрловой Юлии Борисовне','Пешкова Виктория Викторовна':'Пешковой Виктории Викторовне','Адескалица Денис Николаевич':'Адескалице Денису Николаевичу','Лыскова Виктория Сергеевна':'Лысковой Виктории Сергеевне','Рулёва Юлия Анатольевна':'Рулёвой Юлии Анатольевне','Рулева Юлия Анатольевна':'Рулёвой Юлии Анатольевне','Шубина Ксения Александровна':'Шубиной Ксении Александровне','Жданов Павел Николаевич':'Жданову Павлу Николаевичу','Митусова Наталия Геннадьевна':'Митусовой Наталии Геннадьевне','Яремыч Дмитрий Юрьевич':'Яремычу Дмитрию Юрьевичу'};
+'Бурец Никита Сергеевич':'Бурцу Никите Сергеевичу','Вешкина Виктория Владимировна':'Вешкиной Виктории Владимировне','Красненко Мила Александровна':'Красненко Миле Александровне','Юрлова Юлия Борисовна':'Юрловой Юлии Борисовне','Пешкова Виктория Викторовна':'Пешковой Виктории Викторовне','Адескалица Денис Николаевич':'Адескалице Денису Николаевичу','Лыскова Виктория Сергеевна':'Лысковой Виктории Сергеевне','Рулёва Юлия Анатольевна':'Рулёвой Юлии Анатольевне','Рулева Юлия Анатольевна':'Рулёвой Юлии Анатольевне','Шубина Ксения Александровна':'Шубиной Ксении Александровне','Жданов Павел Николаевич':'Жданову Павлу Николаевичу','Митусова Наталия Геннадьевна':'Митусовой Наталии Геннадьевне','Яремыч Дмитрий Юрьевич':'Яремычу Дмитрию Юрьевичу','Коленченко Игорь Васильевич':'Коленченко Игорю Васильевичу','Дуенко Евгения Вячеславовна':'Дуенко Евгении Вячеславовне'};
 function dativeName(full){
  if(explicitDative[full])return explicitDative[full];
  const p=full.split(/\s+/);if(p.length<2)return full;let [surname,first,patronymic]=p;
@@ -43,16 +45,34 @@ function dativeName(full){
 }
 function drawTicket(g){
 const c=$('ticket');c.width=1774;c.height=887;const x=c.getContext('2d');
-x.drawImage(passTemplate,0,0,c.width,c.height);
+x.drawImage(g.vip?vipTemplate:passTemplate,0,0,c.width,c.height);
 x.textAlign='center';x.fillStyle='#25271e';
 function text(t,cx,cy,size,width){do{x.font='bold '+size+'px Georgia';if(x.measureText(t).width<=width)break;size--}while(size>12);x.fillText(t,cx,cy)}
  dativeName(g.name).split(' ').forEach((part,i)=>text(part,360,447+i*59,37,430));
-x.fillStyle='#235b39';text(g.id,451,280,25,158);text(g.id,1514,692,25,158);
+x.fillStyle=g.vip?'#8a5a16':'#235b39';text(g.passNumber,451,280,25,158);text(g.passNumber,1514,692,25,158);
 x.fillStyle='#25271e';
 const words=(g.message||'').split(' ');let lines=[],line='';x.font='bold 30px Georgia';
 for(const word of words){const test=line?line+' '+word:word;if(x.measureText(test).width>500&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);
 const startY=570-(lines.length-1)*15;lines.forEach((s,i)=>text(s,1410,startY+i*32,30,520));
 }
+const canvasBlob=canvas=>new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG creation failed')),'image/png'));
+$('bulk-issue').onclick=async()=>{
+ const button=$('bulk-issue'),status=$('bulk-status');
+ if(!window.JSZip){status.textContent='Не удалось загрузить обработчик ZIP. Обновите страницу и попробуйте ещё раз.';return}
+ button.disabled=true;status.textContent='Создаём пропуска для всех сотрудников…';
+ try{
+  await Promise.all([passTemplate.decode(),vipTemplate.decode()]);
+  const zip=new JSZip(),canvas=$('ticket');
+  for(let i=0;i<guests.length;i++){
+   const g=guests[i];drawTicket(g);const blob=await canvasBlob(canvas);
+   const safeName=g.name.replace(/[\\/:*?\"<>|]/g,'').replace(/\s+/g,'_');
+   zip.file(`${g.passNumber||g.id}_${safeName}.png`,blob);
+   status.textContent=`Подготовлено ${i+1} из ${guests.length} пропусков…`;
+  }
+  const archive=await zip.generateAsync({type:'blob'});const url=URL.createObjectURL(archive),a=document.createElement('a');a.href=url;a.download='Chicago_all_passes.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);status.textContent=`Готово: ${guests.length} пропусков скачаны одним архивом.`;
+ }catch(error){status.textContent='Не удалось создать архив. Обновите страницу и попробуйте ещё раз.'}
+ finally{button.disabled=false}
+};
 $('form').onsubmit=async e=>{e.preventDefault();if(!selected)return;const guest=selected;$('issue').disabled=true;$('status').textContent='Готовим Ваш пропуск…';
-try{await document.fonts.ready;await Promise.all([portrait.decode(),passTemplate.decode()]);drawTicket(guest);$('greeting').textContent=guest.greeting;$('message').textContent=guest.message;$('result').hidden=false;$('status').textContent='Пропуск готов.';$('result').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}catch{$('status').textContent='Не удалось загрузить изображение. Попробуйте ещё раз.'}finally{$('issue').disabled=!selected}};
+try{await document.fonts.ready;await (guest.vip?vipTemplate:passTemplate).decode();drawTicket(guest);$('greeting').textContent=guest.greeting;$('message').textContent=guest.message;$('result').hidden=false;$('status').textContent='Пропуск готов.';$('result').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}catch{$('status').textContent='Не удалось загрузить изображение. Попробуйте ещё раз.'}finally{$('issue').disabled=!selected}};
 $('download').onclick=()=>{$('ticket').toBlob(blob=>{if(!blob)return;const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='Chicago-'+selected.id+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)},'image/png')};
