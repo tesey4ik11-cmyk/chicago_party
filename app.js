@@ -38,7 +38,8 @@ x.save();x.beginPath();x.ellipse(900,440,208,251,0,0,Math.PI*2);x.clip();
 x.drawImage(portrait,portrait.width*.55,0,portrait.width*.43,portrait.height,690,185,420,520);x.restore();x.beginPath();x.ellipse(900,440,215,258,0,0,Math.PI*2);x.lineWidth=7;x.stroke();
 function text(t,cx,cy,size,max=530){while(size>18){x.font='bold '+size+'px Georgia';if(x.measureText(t).width<=max)break;size--}x.fillText(t,cx,cy)}
 text('ПРОПУСК ПРИНАДЛЕЖИТ',380,270,31,590);g.name.split(' ').forEach((part,i)=>text(part,380,355+i*58,43,590));
-const words=(g.message||'').split(' ');let line='',ly=565;for(const word of words){const test=line?line+' '+word:word;if(x.measureText(test).width>570){text(line,380,ly,22,590);line=word;ly+=30}else line=test}if(line)text(line,380,ly,22,590);
+text('ИНДИВИДУАЛЬНАЯ ФРАЗА',380,545,22,590);x.strokeStyle='#282d23';x.lineWidth=2;x.strokeRect(90,555,580,105);
+const words=(g.message||'').split(' ');let line='',ly=585;for(const word of words){const test=line?line+' '+word:word;if(x.measureText(test).width>540){text(line,380,ly,20,560);line=word;ly+=26}else line=test}if(line)text(line,380,ly,20,560);
 text('НОЧНОЙ КЛУБ',1400,300,42);text('«ЧИКАГО»',1400,365,65);text('29 ДЕКАБРЯ 2026',1400,450,39);text('17:00 · АКТОВЫЙ ЗАЛ',1400,515,36);
 x.fillStyle='#235b39';text('НОМЕР ПРОПУСКА',380,705,25,590);text(g.id,380,745,40,590);text(g.status,1400,640,29);
 x.fillStyle='#20281e';text('ЭТО ПРИГЛАШЕНИЕ, ОТ КОТОРОГО НЕВОЗМОЖНО ОТКАЗАТЬСЯ',900,770,30,1380);
