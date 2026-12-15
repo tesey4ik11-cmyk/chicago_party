@@ -21,7 +21,7 @@ const vipPasses={'CHI-019':'VIP-003','CHI-031':'VIP-002','CHI-049':'VIP-001','CH
 const enrich=g=>Object.assign(g,copyForRole(g.role||''),{message:personalMessages[g.id],passNumber:vipPasses[g.id]||g.id,vip:Boolean(vipPasses[g.id])});
 let selected=null;
 const portrait=new Image();portrait.src='assets/boss.png?v=3';
-fetch('guests.json?v=3',{cache:'no-store'}).then(response=>response.ok?response.json():null).then(data=>{if(data&&Array.isArray(data.guests)&&data.guests.length) guests=data.guests.map(enrich)}).catch(()=>{});
+fetch('guests.json?v=3',{cache:'no-store'}).then(response=>response.ok?response.json():null).then(data=>{if(data&&Array.isArray(data.guests)&&data.guests.length){guests=data.guests.map(enrich);if(typeof updatePrintPreview==='function')updatePrintPreview()}}).catch(()=>{});
 $('name').addEventListener('input',()=>{
 selected=null;$('issue').disabled=true;$('results').replaceChildren();$('result').hidden=true;
 const q=normalize($('name').value);if(q.length<2){$('name').setAttribute('aria-expanded','false');return}

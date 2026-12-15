@@ -1,0 +1,18 @@
+.bulk-download{margin-top:30px;padding:24px;border-top:1px solid var(--gold)}
+.bulk-download p,.print-section>p{color:#b1b8aa;line-height:1.75}
+.print-section{padding:90px 9%;background:#e7dfcd;color:#242b24}
+.print-section .eyebrow{color:#7a5a32}
+.print-section h2 i{color:#6b774f}
+.print-controls{display:flex;align-items:end;gap:18px;flex-wrap:wrap;margin:30px 0 12px}
+.print-controls label{font-size:12px;margin:0 0 9px}
+.print-controls select,.print-controls input{min-height:48px;padding:12px 14px;border:1px solid #6b715e;background:#f4eedf;color:#242b24;font:15px Manrope,Arial,sans-serif}
+.print-controls select{min-width:min(100%,360px)}
+#custom-size-wrap{display:flex;align-items:end;gap:12px;flex-wrap:wrap}
+#custom-size-wrap input{width:125px}
+#custom-size-wrap span{font-size:12px;color:#686b5e;max-width:230px}
+.print-summary{font-size:14px;color:#394032!important}
+.print-preview-wrap{max-width:450px;margin:22px 0;padding:16px;background:#d3c8b0;border:1px solid #b5a98e}
+#print-preview{display:block;width:100%;height:auto;background:white;box-shadow:0 7px 20px #242b2433}
+#print-status{min-height:1.5em;color:#394032}
+.print-section .button{margin-top:8px}
+@media(max-width:700px){.print-section{padding:70px 6%}.print-preview-wrap{max-width:330px;margin-inline:auto}.print-controls{align-items:stretch;flex-direction:column}.print-controls select{min-width:0;width:100%}#custom-size-wrap{align-items:stretch;flex-direction:column}}
