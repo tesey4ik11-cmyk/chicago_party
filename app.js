@@ -30,17 +30,25 @@ $('name').setAttribute('aria-expanded',String(matches.length>0));
 $('status').textContent=matches.length?'Выберите своё имя из списка.':'Имя пока не найдено в подключённом списке.';
 });
 const passTemplate=new Image();passTemplate.src='assets/pass-template.png';
+const indeclinableSurnames=new Set(['Красненко','Панаморенко','Панамаренко','Гузева','Реунова','Снеткова','Шпикина','Архипова','Рокотянская','Кабаленкова','Вешкина','Баринова','Минкова','Матвеева','Баранова']);
+function dativeName(full){
+ const p=full.split(/\s+/);if(p.length<2)return full;let [surname,first,patronymic]=p;
+ if(!indeclinableSurnames.has(surname)){if(/енко$|ко$/.test(surname)){}else if(/ина$/.test(surname))surname=surname.slice(0,-1)+'ой';else if(/ая$/.test(surname))surname=surname.slice(0,-2)+'ой';else if(/ий$/.test(surname))surname=surname.slice(0,-2)+'ому';else if(/ый$/.test(surname))surname=surname.slice(0,-2)+'ому';else if(/ин$/.test(surname))surname+='у';else surname+='у'}
+ if(/ия$/.test(first))first=first.slice(0,-1)+'е';else if(/ья$/.test(first))first=first.slice(0,-1)+'е';else if(/я$/.test(first))first=first.slice(0,-1)+'е';else if(/а$/.test(first))first=first.slice(0,-1)+'е';else if(/й$/.test(first))first=first.slice(0,-1)+'ю';else if(/ь$/.test(first))first=first.slice(0,-1)+'и';else first+='у';
+ if(patronymic){if(/овна$/.test(patronymic))patronymic=patronymic.slice(0,-4)+'овне';else if(/евна$/.test(patronymic))patronymic=patronymic.slice(0,-4)+'евне';else if(/ична$/.test(patronymic))patronymic=patronymic.slice(0,-4)+'ичне';else if(/ович$/.test(patronymic)||/евич$/.test(patronymic)||/ич$/.test(patronymic))patronymic+='у'}
+ return [surname,first,patronymic].filter(Boolean).join(' ');
+}
 function drawTicket(g){
 const c=$('ticket');c.width=1774;c.height=887;const x=c.getContext('2d');
 x.drawImage(passTemplate,0,0,c.width,c.height);
 x.textAlign='center';x.fillStyle='#25271e';
 function text(t,cx,cy,size,width){do{x.font='bold '+size+'px Georgia';if(x.measureText(t).width<=width)break;size--}while(size>12);x.fillText(t,cx,cy)}
-g.name.split(' ').forEach((part,i)=>text(part,360,447+i*59,37,430));
+ dativeName(g.name).split(' ').forEach((part,i)=>text(part,360,447+i*59,37,430));
 x.fillStyle='#235b39';text(g.id,451,280,25,158);text(g.id,1514,692,25,158);
 x.fillStyle='#25271e';
-const words=(g.message||'').split(' ');let lines=[],line='';x.font='bold 19px Georgia';
-for(const word of words){const test=line?line+' '+word:word;if(x.measureText(test).width>420&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);
-lines.forEach((s,i)=>text(s,1382,565+i*28,19,470));
+const words=(g.message||'').split(' ');let lines=[],line='';x.font='bold 25px Georgia';
+for(const word of words){const test=line?line+' '+word:word;if(x.measureText(test).width>480&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);
+const startY=585-(lines.length-1)*15;lines.forEach((s,i)=>text(s,1382,startY+i*30,25,500));
 }
 $('form').onsubmit=async e=>{e.preventDefault();if(!selected)return;const guest=selected;$('issue').disabled=true;$('status').textContent='Готовим Ваш пропуск…';
 try{await document.fonts.ready;await Promise.all([portrait.decode(),passTemplate.decode()]);drawTicket(guest);$('greeting').textContent=guest.greeting;$('message').textContent=guest.message;$('result').hidden=false;$('status').textContent='Пропуск готов.';$('result').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}catch{$('status').textContent='Не удалось загрузить изображение. Попробуйте ещё раз.'}finally{$('issue').disabled=!selected}};
