@@ -31,7 +31,10 @@ $('status').textContent=matches.length?'Выберите своё имя из с
 });
 const passTemplate=new Image();passTemplate.src='assets/pass-template.png';
 const indeclinableSurnames=new Set(['Красненко','Панаморенко','Панамаренко']);
+const explicitDative={
+'Бурец Никита Сергеевич':'Бурцу Никите Сергеевичу','Вешкина Виктория Владимировна':'Вешкиной Виктории Владимировне','Красненко Мила Александровна':'Красненко Миле Александровне','Юрлова Юлия Борисовна':'Юрловой Юлии Борисовне','Пешкова Виктория Викторовна':'Пешковой Виктории Викторовне','Адескалица Денис Николаевич':'Адескалице Денису Николаевичу','Лыскова Виктория Сергеевна':'Лысковой Виктории Сергеевне','Рулёва Юлия Анатольевна':'Рулёвой Юлии Анатольевне','Рулева Юлия Анатольевна':'Рулёвой Юлии Анатольевне','Шубина Ксения Александровна':'Шубиной Ксении Александровне','Жданов Павел Николаевич':'Жданову Павлу Николаевичу','Митусова Наталия Геннадьевна':'Митусовой Наталии Геннадьевне','Яремыч Дмитрий Юрьевич':'Яремычу Дмитрию Юрьевичу'};
 function dativeName(full){
+ if(explicitDative[full])return explicitDative[full];
  const p=full.split(/\s+/);if(p.length<2)return full;let [surname,first,patronymic]=p;
  if(!indeclinableSurnames.has(surname)){if(/енко$|ко$/.test(surname)){}else if(/ова$/.test(surname))surname=surname.slice(0,-1)+'ой';else if(/ева$/.test(surname))surname=surname.slice(0,-1)+'ой';else if(/ина$/.test(surname))surname=surname.slice(0,-1)+'ой';else if(/ая$/.test(surname))surname=surname.slice(0,-2)+'ой';else if(/ий$/.test(surname))surname=surname.slice(0,-2)+'ому';else if(/ый$/.test(surname))surname=surname.slice(0,-2)+'ому';else if(/ин$/.test(surname))surname+='у';else surname+='у'}
  if(/ия$/.test(first))first=first.slice(0,-1)+'е';else if(/ья$/.test(first))first=first.slice(0,-1)+'е';else if(/я$/.test(first))first=first.slice(0,-1)+'е';else if(/а$/.test(first))first=first.slice(0,-1)+'е';else if(/й$/.test(first))first=first.slice(0,-1)+'ю';else if(/ь$/.test(first))first=first.slice(0,-1)+'и';else first+='у';
