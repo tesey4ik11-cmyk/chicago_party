@@ -33,8 +33,6 @@ const passTemplate=new Image();passTemplate.src='assets/pass-template.png';
 function drawTicket(g){
 const c=$('ticket');c.width=1774;c.height=887;const x=c.getContext('2d');
 x.drawImage(passTemplate,0,0,c.width,c.height);
-x.save();x.beginPath();x.ellipse(887,479,194,242,0,0,Math.PI*2);x.clip();
-x.drawImage(portrait,portrait.width*.55,0,portrait.width*.43,portrait.height,689,230,396,500);x.restore();
 x.textAlign='center';x.fillStyle='#25271e';
 function text(t,cx,cy,size,width){do{x.font='bold '+size+'px Georgia';if(x.measureText(t).width<=width)break;size--}while(size>12);x.fillText(t,cx,cy)}
 g.name.split(' ').forEach((part,i)=>text(part,360,447+i*59,37,430));
@@ -42,7 +40,7 @@ x.fillStyle='#235b39';text(g.id,451,280,25,158);text(g.id,1514,692,25,158);
 x.fillStyle='#25271e';
 const words=(g.message||'').split(' ');let lines=[],line='';x.font='bold 19px Georgia';
 for(const word of words){const test=line?line+' '+word:word;if(x.measureText(test).width>420&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);
-lines.forEach((s,i)=>text(s,1382,722+i*21,19,420));
+lines.forEach((s,i)=>text(s,1382,565+i*28,19,470));
 }
 $('form').onsubmit=async e=>{e.preventDefault();if(!selected)return;const guest=selected;$('issue').disabled=true;$('status').textContent='Готовим Ваш пропуск…';
 try{await document.fonts.ready;await Promise.all([portrait.decode(),passTemplate.decode()]);drawTicket(guest);$('greeting').textContent=guest.greeting;$('message').textContent=guest.message;$('result').hidden=false;$('status').textContent='Пропуск готов.';$('result').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}catch{$('status').textContent='Не удалось загрузить изображение. Попробуйте ещё раз.'}finally{$('issue').disabled=!selected}};
